@@ -1,0 +1,138 @@
+﻿<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Administração | JEDISLU</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="admin-page">
+  <main class="admin-shell">
+    <section id="loginView" class="login-card">
+      <div class="admin-brand">JEDISLU <span>ADMINISTRAÇÃO</span></div>
+      <h1>Área reservada</h1>
+      <p>Inicia sessão para gerir os conteúdos e pedidos do site.</p>
+      <form id="loginForm">
+        <label for="username">Utilizador</label>
+        <input id="username" name="utilizador" autocomplete="username" required>
+        <label for="password">Palavra-passe</label>
+        <input id="password" name="palavraPasse" type="password" autocomplete="current-password" required>
+        <button class="admin-button primary full" type="submit">Entrar</button>
+        <p id="loginMessage" class="admin-message" role="alert"></p>
+      </form>
+      <a class="back-link" href="index.html">← Voltar ao site</a>
+    </section>
+
+    <section id="appView" class="admin-app" hidden>
+      <header class="admin-topbar">
+        <div>
+          <div class="admin-brand">JEDISLU <span>PAINEL ADMINISTRATIVO</span></div>
+          <p id="welcomeText">Gestão do site</p>
+        </div>
+        <button id="logoutButton" class="admin-button outline" type="button">Terminar sessão</button>
+      </header>
+
+      <nav class="admin-tabs" aria-label="Secções administrativas">
+        <button class="tab-button active" data-tab="orcamentos" type="button">Orçamentos</button>
+        <button class="tab-button" data-tab="portfolio" type="button">Portfólio</button>
+        <button class="tab-button" data-tab="materiais" type="button">Materiais</button>
+      </nav>
+
+      <div id="globalMessage" class="admin-message" role="status"></div>
+
+      <section id="orcamentosSection" class="admin-section">
+        <div class="section-heading">
+          <div><span class="eyebrow">CONTACTOS DE CLIENTES</span><h1>Pedidos de orçamento</h1></div>
+          <button id="refreshBudgets" class="admin-button outline" type="button">Actualizar</button>
+        </div>
+        <div class="filter-row">
+          <label for="budgetFilter">Filtrar por estado</label>
+          <select id="budgetFilter">
+            <option value="">Todos</option>
+            <option value="novo">Novo</option>
+            <option value="contactado">Contactado</option>
+            <option value="em-negociacao">Em negociação</option>
+            <option value="concluido">Concluído</option>
+            <option value="arquivado">Arquivado</option>
+          </select>
+        </div>
+        <div id="budgetsList" class="admin-list"><p class="muted">A carregar pedidos...</p></div>
+      </section>
+
+      <section id="portfolioSection" class="admin-section" hidden>
+        <div class="section-heading">
+          <div><span class="eyebrow">PROJECTOS REALIZADOS</span><h1>Portfólio</h1></div>
+          <button id="newPortfolio" class="admin-button primary" type="button">+ Adicionar projecto</button>
+        </div>
+        <form id="portfolioForm" class="editor-form" hidden>
+          <h2 id="portfolioFormTitle">Novo projecto</h2>
+          <input type="hidden" name="id">
+          <div class="form-grid">
+            <label>Título *<input name="titulo" maxlength="80" required></label>
+            <label>Categoria *<input name="cat" maxlength="40" placeholder="Ex.: Cozinhas" required></label>
+            <label>Material<input name="material" maxlength="40"></label>
+            <label>Local<input name="local" maxlength="40"></label>
+            <label>Imagem (caminho ou URL HTTPS)<input name="img" maxlength="300" placeholder="assets/img/portfolio/foto.jpg"></label>
+            <label>Textura
+              <select name="textura">
+                <option value="">Sem textura</option>
+                <option value="marmore-preto">Mármore preto</option>
+                <option value="marmore-branco">Mármore branco</option>
+                <option value="marmore-bege">Mármore bege</option>
+                <option value="granito">Granito</option>
+                <option value="granito-negro">Granito negro</option>
+              </select>
+            </label>
+          </div>
+          <div class="form-actions">
+            <button class="admin-button primary" type="submit">Guardar projecto</button>
+            <button id="cancelPortfolio" class="admin-button outline" type="button">Cancelar</button>
+          </div>
+          <p class="form-message" id="portfolioMessage"></p>
+        </form>
+        <div id="portfolioList" class="admin-list"><p class="muted">A carregar projectos...</p></div>
+      </section>
+
+      <section id="materiaisSection" class="admin-section" hidden>
+        <div class="section-heading">
+          <div><span class="eyebrow">CATÁLOGO DE PRODUTOS</span><h1>Materiais</h1></div>
+          <button id="newMaterial" class="admin-button primary" type="button">+ Adicionar material</button>
+        </div>
+        <form id="materialForm" class="editor-form" hidden>
+          <h2 id="materialFormTitle">Novo material</h2>
+          <input type="hidden" name="id">
+          <div class="form-grid">
+            <label>Nome *<input name="nome" maxlength="80" required></label>
+            <label>Tipo *<input name="tipo" maxlength="40" placeholder="Ex.: Mármore" required></label>
+            <label>Descrição<input name="desc" maxlength="200"></label>
+            <label>Aplicações<input name="uso" maxlength="150"></label>
+            <label>Imagem (caminho ou URL HTTPS)<input name="img" maxlength="300" placeholder="assets/img/materiais/foto.jpg"></label>
+            <label>Textura
+              <select name="textura">
+                <option value="">Sem textura</option>
+                <option value="marmore-preto">Mármore preto</option>
+                <option value="marmore-branco">Mármore branco</option>
+                <option value="marmore-bege">Mármore bege</option>
+                <option value="granito">Granito</option>
+                <option value="granito-negro">Granito negro</option>
+              </select>
+            </label>
+          </div>
+          <div class="form-actions">
+            <button class="admin-button primary" type="submit">Guardar material</button>
+            <button id="cancelMaterial" class="admin-button outline" type="button">Cancelar</button>
+          </div>
+          <p class="form-message" id="materialMessage"></p>
+        </form>
+        <div id="materialsList" class="admin-list"><p class="muted">A carregar materiais...</p></div>
+      </section>
+
+      <footer class="admin-footer">JEDISLU — Painel privado de gestão</footer>
+    </section>
+  </main>
+  <script src="js/config.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
