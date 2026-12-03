@@ -61,6 +61,7 @@
 
   $('#loginForm').addEventListener('submit', async event => {
     event.preventDefault();
+    const loginForm = event.currentTarget;
     const button = event.currentTarget.querySelector('button[type="submit"]');
     const form = new FormData(event.currentTarget);
     button.disabled = true;
@@ -77,7 +78,7 @@
       if (!result.token) throw new Error('A API não devolveu um token de sessão.');
       token = result.token;
       sessionStorage.setItem(TOKEN_KEY, token);
-      form.reset();
+      loginForm.reset();
       const me = await request('/api/auth/me');
       showApp(me.utilizador);
     } catch (error) {
