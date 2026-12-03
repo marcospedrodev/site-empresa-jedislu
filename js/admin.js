@@ -77,7 +77,7 @@
       if (!result.token) throw new Error('A API não devolveu um token de sessão.');
       token = result.token;
       sessionStorage.setItem(TOKEN_KEY, token);
-      event.currentTarget.reset();
+      form.reset();
       const me = await request('/api/auth/me');
       showApp(me.utilizador);
     } catch (error) {
