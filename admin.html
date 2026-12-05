@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pt">
 <head>
   <meta charset="UTF-8">
@@ -22,6 +22,16 @@
         <button class="admin-button primary full" type="submit">Entrar</button>
         <p id="loginMessage" class="admin-message" role="alert"></p>
       </form>
+      <a href="#" id="showForgotPassword" class="back-link">Esqueci a palavra-passe</a>
+      <form id="forgotPasswordForm" class="auth-extra-form" hidden>
+        <h2>Recuperar acesso</h2>
+        <p>Indica o teu nome de utilizador. Se corresponder à conta, serão enviadas instruções para o endereço configurado.</p>
+        <label for="forgotUsername">Utilizador</label>
+        <input id="forgotUsername" name="utilizador" autocomplete="username" required maxlength="100">
+        <button class="admin-button primary full" type="submit">Enviar instruções</button>
+        <button id="cancelForgotPassword" class="admin-button outline full" type="button">Voltar ao login</button>
+        <p id="forgotMessage" class="admin-message" role="status"></p>
+      </form>
       <a class="back-link" href="index.html">← Voltar ao site</a>
     </section>
 
@@ -41,6 +51,22 @@
       </nav>
 
       <div id="globalMessage" class="admin-message" role="status"></div>
+      <section class="password-panel">
+        <details>
+          <summary>Segurança da conta — Alterar palavra-passe</summary>
+          <form id="changePasswordForm" class="auth-extra-form">
+            <label for="currentPassword">Palavra-passe actual</label>
+            <input id="currentPassword" name="palavraPasseAtual" type="password" autocomplete="current-password" required>
+            <label for="newPassword">Nova palavra-passe</label>
+            <input id="newPassword" name="novaPalavraPasse" type="password" minlength="12" maxlength="128" autocomplete="new-password" required>
+            <label for="confirmNewPassword">Confirmar nova palavra-passe</label>
+            <input id="confirmNewPassword" type="password" minlength="12" maxlength="128" autocomplete="new-password" required>
+            <p class="password-hint">Mínimo de 12 caracteres, combinando pelo menos 3 tipos: maiúsculas, minúsculas, números e símbolos.</p>
+            <button class="admin-button primary" type="submit">Alterar palavra-passe</button>
+            <p id="changePasswordMessage" class="admin-message" role="status"></p>
+          </form>
+        </details>
+      </section>
 
       <section id="orcamentosSection" class="admin-section">
         <div class="section-heading">

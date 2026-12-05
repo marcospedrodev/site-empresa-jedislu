@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
   'use strict';
 
   const API = (window.JEDISLU && window.JEDISLU.api) || 'http://127.0.0.1:3000';
@@ -30,7 +30,11 @@
     try { data = await response.json(); } catch (_) {}
 
     if (!response.ok) {
-      if (response.status === 401) {
+      const wrongCurrentPassword =
+        path === '/api/auth/change-password' &&
+        /palavra-passe actual está incorrecta/i.test(data.message || '');
+
+      if (response.status === 401 && !wrongCurrentPassword) {
         logout('A sessão terminou. Inicia sessão novamente.');
       }
       const detail = data.message || data.error || data.mensagem ||
@@ -371,5 +375,92 @@
     }
   });
 
+
+  // Recuperação de palavra-passe
+  const forgotForm = $('#forgotPasswordForm');
+  const forgotLink = $('#showForgotPassword');
+
+  forgotLink.addEventListener('click', event => {
+    event.preventDefault();
+    forgotForm.hidden = false;
+    $('#forgotUsername').value = $('#username').value.trim();
+    $('#forgotMessage').textContent = '';
+    $('#forgotUsername').focus();
+  });
+
+  $('#cancelForgotPassword').addEventListener('click', () => {
+    forgotForm.hidden = true;
+    message($('#forgotMessage'), '', '');
+  });
+
+  forgotForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    const button = forgotForm.querySelector('[type="submit"]');
+    const username = $('#forgotUsername').value.trim();
+
+    button.disabled = true;
+    message($('#forgotMessage'), 'A processar o pedido...', '');
+
+    try {
+      const result = await request('/api/auth/forgot-password', {
+        method: 'POST',
+        body: JSON.stringify({ utilizador: username })
+      });
+      message(
+        $('#forgotMessage'),
+        result.mensagem || 'Se os dados corresponderem a uma conta, receberá instruções no endereço configurado.',
+        'success'
+      );
+    } catch (error) {
+      message($('#forgotMessage'), error.message, 'error');
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  // Alteração da palavra-passe dentro do painel
+  $('#changePasswordForm').addEventListener('submit', async event => {
+    event.preventDefault();
+
+    const form = event.currentTarget;
+    const current = $('#currentPassword').value;
+    const next = $('#newPassword').value;
+    const confirmNext = $('#confirmNewPassword').value;
+    const button = form.querySelector('[type="submit"]');
+
+    if (next !== confirmNext) {
+      message($('#changePasswordMessage'), 'A confirmação não corresponde à nova palavra-passe.', 'error');
+      return;
+    }
+
+    const classes = [/[a-z]/, /[A-Z]/, /\d/, /[^A-Za-z0-9]/]
+      .filter(regex => regex.test(next)).length;
+
+    if (next.length < 12 || next.length > 128 || classes < 3) {
+      message($('#changePasswordMessage'), 'Usa pelo menos 12 caracteres e combina 3 tipos de caracteres.', 'error');
+      return;
+    }
+
+    button.disabled = true;
+    message($('#changePasswordMessage'), 'A alterar a palavra-passe...', '');
+
+    try {
+      const result = await request('/api/auth/change-password', {
+        method: 'POST',
+        body: JSON.stringify({
+          palavraPasseAtual: current,
+          novaPalavraPasse: next
+        })
+      });
+
+      alert(result.mensagem || 'Palavra-passe alterada. Inicia sessão novamente.');
+      form.reset();
+      logout('Palavra-passe alterada. Inicia sessão com a nova palavra-passe.');
+    } catch (error) {
+      message($('#changePasswordMessage'), error.message, 'error');
+    } finally {
+      button.disabled = false;
+    }
+  });
   verifySession();
 })();

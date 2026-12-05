@@ -46,3 +46,15 @@
 .form-message{font-size:13px;color:#d4b77d}
 .admin-footer{text-align:center;border-top:1px solid #38342c;padding:22px;color:#827b6e;font-size:11px;letter-spacing:1px}
 @media(max-width:650px){.admin-page{padding:18px 12px}.login-card{padding:25px;margin-top:4vh}.admin-topbar,.section-heading{align-items:flex-start;flex-direction:column}.admin-topbar .admin-button{width:100%}.form-grid{grid-template-columns:1fr}.filter-row{align-items:flex-start;flex-direction:column}.filter-row select{max-width:none}.admin-item-head{flex-direction:column}.admin-tabs{display:grid;grid-template-columns:1fr 1fr}.tab-button{padding:12px 8px}}
+
+/* Segurança e recuperação da conta */
+.auth-extra-form{display:grid;gap:12px;margin-top:18px;padding-top:12px}
+.auth-extra-form h2{font:22px Georgia,serif;color:#dfc18b;margin:0}
+.auth-extra-form>p{font-size:13px;color:#aaa;line-height:1.6}
+.auth-extra-form[hidden]{display:none!important}
+.auth-extra-form .full{width:100%}
+.password-panel{margin:0 0 24px;background:#191917;border:1px solid #39352d;padding:17px 20px;border-radius:4px}
+.password-panel summary{color:#dfc18b;cursor:pointer;font-size:14px;font-weight:600}
+.password-panel details[open] summary{margin-bottom:12px}
+.password-hint{font-size:12px!important;color:#aaa!important;line-height:1.6}
+#showForgotPassword{margin-top:15px}
