@@ -42,33 +42,98 @@
 
   /* Portfólio */
   var gal=$('[data-portfolio]');
+
   if(gal&&window.PORTFOLIO){
     var limit=+gal.getAttribute('data-limit')||0;
-    var items=window.PORTFOLIO.slice(0,limit||undefined);
-    var cats=[];window.PORTFOLIO.forEach(function(p){if(cats.indexOf(p.cat)<0)cats.push(p.cat)});
+    var allItems=window.PORTFOLIO.slice();
+    var activeCat='Todos';
     var fbox=$('[data-filters]');
-    var render=function(cat){
-      gal.innerHTML=items.filter(function(p){return !cat||cat==='Todos'||p.cat===cat}).map(function(p){
+
+    var render=function(){
+      var items=allItems.slice(0,limit||undefined);
+
+      gal.innerHTML=items.filter(function(p){
+        return activeCat==='Todos'||p.cat===activeCat;
+      }).map(function(p){
         var has=!!p.img;
-        var media=has?'<img src="'+esc(p.img)+'" alt="'+esc(p.titulo+' – '+p.cat)+'" loading="lazy">'
-                      :'<div class="bg" style="background-image:url(assets/img/'+esc(p.textura||'marmore-preto')+'.svg)"></div>';
+        var media=has
+          ? '<img src="'+esc(p.img)+'" alt="'+esc(p.titulo+' – '+p.cat)+'" loading="lazy">'
+          : '<div class="bg" style="background-image:url(assets/img/'+esc(p.textura||'marmore-preto')+'.svg)"></div>';
+
         return '<article class="work reveal in'+(has?' has-img':'')+'" data-full="'+(has?esc(p.img):'')+'">'+media+
           (has?'':'<span class="soon">Foto real em breve</span>')+
           '<div class="info"><span class="tag">'+esc(p.cat)+'</span><h3>'+esc(p.titulo)+'</h3><small>'+esc(p.material)+(p.local?' · '+esc(p.local):'')+'</small></div></article>';
       }).join('')||'<p class="empty">Sem projectos nesta categoria.</p>';
     };
-    if(fbox){
-      fbox.innerHTML=['Todos'].concat(cats).map(function(c,i){return '<button type="button" class="chip'+(i?'':' active')+'">'+esc(c)+'</button>'}).join('');
-      fbox.addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b)return;$$('.chip',fbox).forEach(function(x){x.classList.remove('active')});b.classList.add('active');render(b.textContent)});
-    }
-    render('Todos');
-    /* Lightbox */
-    var lb=document.createElement('div');lb.className='lb';lb.innerHTML='<button aria-label="Fechar">&times;</button><img alt="">';document.body.appendChild(lb);
-    gal.addEventListener('click',function(e){var w=e.target.closest('.work.has-img');if(!w)return;$('img',lb).src=w.getAttribute('data-full');lb.classList.add('open')});
-    lb.addEventListener('click',function(){lb.classList.remove('open')});
-    document.addEventListener('keydown',function(e){if(e.key==='Escape')lb.classList.remove('open')});
-  }
 
+    var updateFilters=function(){
+      if(!fbox)return;
+
+      var cats=['Todos'];
+      allItems.forEach(function(p){
+        if(p.cat&&cats.indexOf(p.cat)<0)cats.push(p.cat);
+      });
+
+      fbox.innerHTML=cats.map(function(c){
+        return '<button type="button" class="chip'+(c===activeCat?' active':'')+'">'+esc(c)+'</button>';
+      }).join('');
+    };
+
+    if(fbox){
+      fbox.addEventListener('click',function(e){
+        var b=e.target.closest('.chip');
+        if(!b)return;
+        activeCat=b.textContent;
+        updateFilters();
+        render();
+      });
+    }
+
+    updateFilters();
+    render();
+
+    /* Carregar portfólio actualizado da API */
+    if(C.api&&window.fetch){
+      fetch(C.api.replace(/\/+$/,'')+'/api/portfolio')
+        .then(function(response){
+          if(!response.ok)throw new Error('Erro HTTP '+response.status);
+          return response.json();
+        })
+        .then(function(data){
+          if(!Array.isArray(data))throw new Error('Resposta inválida da API');
+
+          allItems=data;
+          updateFilters();
+          render();
+
+          console.log('[JEDISLU] Portfólio carregado da API:',allItems.length);
+        })
+        .catch(function(error){
+          console.warn('[JEDISLU] Não foi possível carregar o portfólio da API. A utilizar dados locais.',error);
+        });
+    }
+
+    /* Lightbox */
+    var lb=document.createElement('div');
+    lb.className='lb';
+    lb.innerHTML='<button aria-label="Fechar">&times;</button><img alt="">';
+    document.body.appendChild(lb);
+
+    gal.addEventListener('click',function(e){
+      var w=e.target.closest('.work.has-img');
+      if(!w)return;
+      $('img',lb).src=w.getAttribute('data-full');
+      lb.classList.add('open');
+    });
+
+    lb.addEventListener('click',function(){
+      lb.classList.remove('open');
+    });
+
+    document.addEventListener('keydown',function(e){
+      if(e.key==='Escape')lb.classList.remove('open');
+    });
+  }
   /* Materiais */
   var mg=$('[data-materials]');
   if(mg&&window.MATERIAIS){
